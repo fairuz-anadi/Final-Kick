@@ -54,24 +54,28 @@ func show_result() -> void:
 	_rank_label.text = _earned_title(stats)
 	_flawless_badge.visible = stats["rewinds"] == 0
 
-	# Clearing the LAST level isn't just another clear — it's the whole
-	# factory coming back to life. The panel switches into celebration mode:
-	# golden full-run headline, and NEXT leads into the ending story instead
-	# of another room, so it can't say "NEXT LEVEL".
-	if _next_scene() == ending_scene:
-		_title_label.text = "ALL %d LEVELS CLEAR — EVERY MACHINE IS RUNNING" % LEVEL_ORDER.size()
-		_title_label.add_theme_color_override("font_color", Color(0.961, 0.651, 0.137))
-		_rank_label.text = "THE FACTORY LIVES!"
-		_next_button.text = ">>  WAKE THE FACTORY"
-
 	var score := ScoreManager.score_level(stats, get_tree().current_scene.scene_file_path)
-	_score_label.text = "SCORE  +%d   ·   TOTAL  %d" % [score["level_score"], score["total_score"]]
-	# Partial runs count: the running total hits the leaderboard after EVERY
-	# clear, not just the ending — someone who plays one level and quits
-	# still shows on the board. submit_score keeps each name's highest total,
-	# so mid-run updates only ever raise the saved entry.
-	if not Leaderboard.pending_name.is_empty():
-		Leaderboard.submit_score(Leaderboard.pending_name, score["total_score"])
+
+	if Versus.active:
+		_show_versus(score["level_score"])
+	else:
+		# Clearing the LAST level isn't just another clear — it's the whole
+		# factory coming back to life. The panel switches into celebration mode:
+		# golden full-run headline, and NEXT leads into the ending story instead
+		# of another room, so it can't say "NEXT LEVEL".
+		if _next_scene() == ending_scene:
+			_title_label.text = "ALL %d LEVELS CLEAR — EVERY MACHINE IS RUNNING" % LEVEL_ORDER.size()
+			_title_label.add_theme_color_override("font_color", Color(0.961, 0.651, 0.137))
+			_rank_label.text = "THE FACTORY LIVES!"
+			_next_button.text = ">>  WAKE THE FACTORY"
+
+		_score_label.text = "SCORE  +%d   ·   TOTAL  %d" % [score["level_score"], score["total_score"]]
+		# Partial runs count: the running total hits the leaderboard after EVERY
+		# clear, not just the ending — someone who plays one level and quits
+		# still shows on the board. submit_score keeps each name's highest total,
+		# so mid-run updates only ever raise the saved entry.
+		if not Leaderboard.pending_name.is_empty():
+			Leaderboard.submit_score(Leaderboard.pending_name, score["total_score"])
 
 	_play_clear_music()
 
@@ -92,6 +96,85 @@ func show_result() -> void:
 	title_tween.tween_property(_rank_label, "modulate:a", 1.0, 0.12)
 	title_tween.parallel().tween_property(_rank_label, "scale", Vector2.ONE, 0.55) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+const COLOR_P1 := Color(0.0, 0.898, 1.0)      # cyan
+const COLOR_P2 := Color(1.0, 0.239, 0.506)    # pink
+const COLOR_GOLD := Color(0.961, 0.651, 0.137)
+
+## What the NEXT button should do in a duel. Tracked here rather than re-read
+## off Versus at press time, because banking a room resets whose turn it is —
+## so the live state can no longer tell us which panel the player is looking at.
+var _versus_handoff: bool = false     ## pass the keyboard, replay the same room
+var _versus_round_done: bool = false  ## bank the room, then advance
+
+## Hot-seat duel: Player 1's clear ends in a hand-over prompt, Player 2's
+## clear ends in the room result. Repaints the same panel rather than adding
+## a second screen — the stats/rank the player just earned stay on show.
+##
+## The room is deliberately NOT banked here, only displayed — so RETRY on this
+## screen still replays the current player's attempt instead of the next one's.
+func _show_versus(level_score: int) -> void:
+	Versus.record(level_score)
+	_versus_handoff = false
+	_versus_round_done = false
+
+	if Versus.is_first_turn():
+		# Player 1 is done. Hand the keyboard over for the SAME room.
+		_versus_handoff = true
+		_title_label.text = "%s — ROOM %d" % [Versus.tag(0), _room_number()]
+		_title_label.add_theme_color_override("font_color", COLOR_P1)
+		_score_label.text = "%s SCORED  %d" % [Versus.names[0], level_score]
+		_next_button.text = ">>  PASS TO %s" % Versus.names[1].to_upper()
+		return
+
+	# Player 2 is done — show both scores side by side, with the standings and
+	# totals projected as if this room were already banked.
+	_versus_round_done = true
+	var p1: int = Versus.round_scores[0]
+	var p2: int = Versus.round_scores[1]
+	var room_winner := Versus.round_winner()
+
+	var rooms := [Versus.rooms_won[0], Versus.rooms_won[1]]
+	if room_winner >= 0:
+		rooms[room_winner] += 1
+	var totals := [Versus.totals[0] + p1, Versus.totals[1] + p2]
+	var standing := "%s  %d  —  %d  %s" % [Versus.names[0], rooms[0], rooms[1], Versus.names[1]]
+
+	_score_label.text = "%s  %d      ·      %s  %d" % [
+		Versus.names[0], p1, Versus.names[1], p2]
+	_stats_label.text = "MATCH TOTAL\n%s   %d\n%s   %d" % [
+		Versus.names[0], totals[0], Versus.names[1], totals[1]]
+	_flawless_badge.visible = false
+
+	if _next_scene() != ending_scene:
+		_title_label.text = "ROOM %d  ·  %s" % [_room_number(), standing]
+		_title_label.add_theme_color_override("font_color", COLOR_GOLD)
+		if room_winner < 0:
+			_rank_label.text = "ROOM TIED!"
+			_rank_label.add_theme_color_override("font_color", COLOR_GOLD)
+		else:
+			_rank_label.text = "%s TAKES THE ROOM" % Versus.names[room_winner].to_upper()
+			_rank_label.add_theme_color_override("font_color",
+				COLOR_P1 if room_winner == 0 else COLOR_P2)
+		_next_button.text = ">>  NEXT ROOM"
+		return
+
+	# Final room cleared by both players — the match is over.
+	var champion := -1 if totals[0] == totals[1] else (0 if totals[0] > totals[1] else 1)
+	_title_label.text = "MATCH OVER  ·  %s" % standing
+	_title_label.add_theme_color_override("font_color", COLOR_GOLD)
+	if champion < 0:
+		_rank_label.text = "IT'S A DRAW!"
+		_rank_label.add_theme_color_override("font_color", COLOR_GOLD)
+	else:
+		_rank_label.text = "%s WINS!" % Versus.names[champion].to_upper()
+		_rank_label.add_theme_color_override("font_color",
+			COLOR_P1 if champion == 0 else COLOR_P2)
+	_next_button.text = ">>  SEE THE ENDING"
+
+## 1-based index of the room being played, for the versus headings.
+func _room_number() -> int:
+	return LEVEL_ORDER.find(get_tree().current_scene.scene_file_path) + 1
 
 ## The level-clear music track: starts the moment the result panel appears,
 ## loops while the player reads their stats, and hands back to the procedural
@@ -134,9 +217,22 @@ func _earned_title(stats: Dictionary) -> String:
 	return "FACTORY HERO"
 
 func _on_retry_pressed() -> void:
+	# In a duel this replays the CURRENT player's attempt at this room —
+	# Versus.record() overwrites, so the retry replaces the old score.
+	ScoreManager.reset_run()
 	SceneTransition.reload()
 
 func _on_next_pressed() -> void:
+	if _versus_handoff:
+		# Hand-off: same room again, now for Player 2. Reloads the scene
+		# directly, skipping LevelFlow's intro card — they just watched it.
+		Versus.pass_turn()
+		ScoreManager.reset_run()
+		SceneTransition.reload()
+		return
+	if _versus_round_done:
+		Versus.finish_round()
+		ScoreManager.reset_run()
 	LevelFlow.go_to_level(_next_scene())
 
 ## The level after whichever one is currently running, or the ending scene

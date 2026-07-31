@@ -114,6 +114,27 @@ theme_override_colors/font_outline_color = Color(0.3, 0, 0.15, 0.9)
 theme_override_constants/outline_size = 4
 text = ">>  START"
 
+[node name="TwoPlayerButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5")
+accent_color = Color(0.15, 0.95, 1, 1)
+fill_color = Color(0.02, 0.28, 0.34, 1)
+glow_strength = 0.85
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 23
+theme_override_styles/normal = SubResource("StyleBoxEmpty_quit")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_quit")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_quit")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_quit")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.18, 0.9)
+theme_override_constants/outline_size = 3
+text = "2 PLAYERS"
+
 [node name="QuitButton" type="Button" parent="Buttons"]
 layout_mode = 2
 script = ExtResource("5")
@@ -171,6 +192,7 @@ layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="NamePrompt/Center/Card/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 0.95, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -185,6 +207,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 placeholder_text = "What should I call you..."
+max_length = 16
+alignment = 1
+
+[node name="NameEdit2" type="LineEdit" parent="NamePrompt/Center/Card/VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "...and player two?"
 max_length = 16
 alignment = 1
 
@@ -267,6 +298,8 @@ horizontal_alignment = 1
 [connection signal="pressed" from="Buttons/MainMenuButton" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="Buttons/StartButton" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Buttons/QuitButton" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="%TwoPlayerButton" to="." method="_on_two_player_pressed"]
 [connection signal="text_submitted" from="%NameEdit" to="." method="_on_name_confirmed"]
+[connection signal="text_submitted" from="%NameEdit2" to="." method="_on_name_confirmed"]
 [connection signal="pressed" from="%GoButton" to="." method="_on_name_confirmed"]
 [connection signal="pressed" from="%NameBackButton" to="." method="_on_name_back_pressed"]

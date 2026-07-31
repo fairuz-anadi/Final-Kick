@@ -81,6 +81,12 @@ var best_chain := 0
 func _ready() -> void:
 	_level_label.text = level_name
 	_objective_label.text = objective
+	# Hot-seat duel: whose turn it is has to be unmissable, since two people
+	# are sharing one keyboard and the room looks identical on both turns.
+	if Versus.active:
+		_level_label.text = "%s  ·  %s" % [Versus.tag(), level_name]
+		_level_label.add_theme_color_override("font_color",
+			COLOR_ENERGY if Versus.current == 0 else COLOR_WARNING)
 	if _ball == null:
 		push_warning("HUD: ball_path not set or Ball not found — HUD will stay idle")
 		return
