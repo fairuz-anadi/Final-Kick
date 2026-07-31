@@ -23,10 +23,10 @@ content_margin_bottom = 10.0
 shader = ExtResource("6")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 44.0
-content_margin_top = 34.0
-content_margin_right = 44.0
-content_margin_bottom = 30.0
+content_margin_left = 60.0
+content_margin_top = 46.0
+content_margin_right = 60.0
+content_margin_bottom = 44.0
 bg_color = Color(0.039, 0.051, 0.086, 0.96)
 border_width_left = 2
 border_width_top = 2
@@ -41,10 +41,10 @@ shadow_color = Color(0, 0.898, 1, 0.25)
 shadow_size = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_count"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
+content_margin_left = 34.0
+content_margin_top = 18.0
+content_margin_right = 34.0
+content_margin_bottom = 18.0
 bg_color = Color(0.02, 0.03, 0.06, 0.9)
 border_width_left = 2
 border_width_top = 2
@@ -57,10 +57,10 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_count_on"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
+content_margin_left = 34.0
+content_margin_top = 18.0
+content_margin_right = 34.0
+content_margin_bottom = 18.0
 bg_color = Color(0.04, 0.11, 0.17, 1)
 border_width_left = 2
 border_width_top = 2
@@ -111,9 +111,9 @@ theme_override_constants/separation = 22
 [node name="MainMenuButton" type="Button" parent="Buttons"]
 layout_mode = 2
 script = ExtResource("5")
-accent_color = Color(0.62, 0.68, 0.82, 1)
-fill_color = Color(0.09, 0.11, 0.16, 1)
-glow_strength = 0.5
+accent_color = Color(1, 0.714, 0.153, 1)
+fill_color = Color(0.3, 0.18, 0.02, 1)
+glow_strength = 0.9
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxEmpty_quit")
@@ -124,7 +124,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0, 0.9)
 theme_override_constants/outline_size = 3
 text = "MENU"
 
@@ -201,12 +201,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="VBox" type="VBoxContainer" parent="SetupPanel/Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 30
 
 [node name="StepCount" type="VBoxContainer" parent="SetupPanel/Center/Card/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 24
 
 [node name="CountTitle" type="Label" parent="SetupPanel/Center/Card/VBox/StepCount"]
 layout_mode = 2
@@ -214,7 +214,7 @@ theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 40
 text = "HOW MANY PLAYERS?"
 horizontal_alignment = 1
 
@@ -222,7 +222,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 12
+theme_override_constants/separation = 18
 
 [node name="One" type="Button" parent="SetupPanel/Center/Card/VBox/StepCount/CountButtons"]
 layout_mode = 2
@@ -232,7 +232,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/focus = SubResource("StyleBoxFlat_count")
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "1"
 
 [node name="Two" type="Button" parent="SetupPanel/Center/Card/VBox/StepCount/CountButtons"]
@@ -243,7 +243,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/focus = SubResource("StyleBoxFlat_count")
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "2"
 
 [node name="Three" type="Button" parent="SetupPanel/Center/Card/VBox/StepCount/CountButtons"]
@@ -254,7 +254,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/focus = SubResource("StyleBoxFlat_count")
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "3"
 
 [node name="Four" type="Button" parent="SetupPanel/Center/Card/VBox/StepCount/CountButtons"]
@@ -265,14 +265,14 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_count_on")
 theme_override_styles/focus = SubResource("StyleBoxFlat_count")
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "4"
 
 [node name="CountHint" type="Label" parent="SetupPanel/Center/Card/VBox/StepCount"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.68, 0.82, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 21
 text = "One player, one run at the leaderboard."
 horizontal_alignment = 1
 
@@ -280,7 +280,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 22
 
 [node name="NamesTitle" type="Label" parent="SetupPanel/Center/Card/VBox/StepNames"]
 layout_mode = 2
@@ -288,28 +288,28 @@ theme_override_colors/font_color = Color(0, 0.898, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 40
 text = "WHO IS PLAYING?"
 horizontal_alignment = 1
 
 [node name="NameRows" type="VBoxContainer" parent="SetupPanel/Center/Card/VBox/StepNames"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 16
 
 [node name="SetupWarning" type="Label" parent="SetupPanel/Center/Card/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.24, 0.51, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 text = "TYPE A NAME TO CONTINUE"
 horizontal_alignment = 1
 
 [node name="PromptButtons" type="HBoxContainer" parent="SetupPanel/Center/Card/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 16
+theme_override_constants/separation = 24
 
 [node name="BackButton" type="Button" parent="SetupPanel/Center/Card/VBox/PromptButtons"]
 unique_name_in_owner = true
@@ -319,7 +319,7 @@ accent_color = Color(0.6, 0.68, 0.78, 1)
 fill_color = Color(0.1, 0.12, 0.16, 1)
 glow_strength = 0.4
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxEmpty_quit")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_quit")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_quit")
@@ -340,7 +340,7 @@ accent_color = Color(0, 0.898, 1, 1)
 fill_color = Color(0.02, 0.32, 0.4, 1)
 glow_strength = 1.0
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("StyleBoxEmpty_start")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_start")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_start")
@@ -368,7 +368,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "PRESS SPACE TO KICK OFF"
 horizontal_alignment = 1
 

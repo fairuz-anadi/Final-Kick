@@ -99,21 +99,22 @@ func _build_name_rows() -> void:
 	var font: FontFile = load("res://assets/fonts/BubblegumSans-Regular.ttf")
 	for i in _players:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
+		row.add_theme_constant_override("separation", 20)
 		_name_rows.add_child(row)
 
 		var tag := Label.new()
 		tag.text = "P%d" % (i + 1) if _players > 1 else "YOU"
-		tag.custom_minimum_size = Vector2(52, 0)
+		tag.custom_minimum_size = Vector2(76, 0)
 		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		if font:
 			tag.add_theme_font_override("font", font)
-		tag.add_theme_font_size_override("font_size", 20)
+		tag.add_theme_font_size_override("font_size", 28)
 		tag.add_theme_color_override("font_color", PLAYER_COLORS[i])
 		row.add_child(tag)
 
 		var edit := LineEdit.new()
-		edit.custom_minimum_size = Vector2(260, 40)
+		edit.custom_minimum_size = Vector2(360, 58)
+		edit.add_theme_font_size_override("font_size", 24)
 		edit.max_length = 16
 		edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		edit.placeholder_text = "Name for player %d..." % (i + 1) if _players > 1 \
