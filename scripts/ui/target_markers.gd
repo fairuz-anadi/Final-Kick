@@ -1,24 +1,25 @@
 extends Control
-## Never-lose-anything overlay. Draws, on top of the 3D view:
+## Off-screen pointer overlay. Draws an arrow at the edge of the screen for the
+## ball and for any machine you still have to wake — but ONLY while that thing
+## is outside the view. The moment it is back on screen its arrow disappears.
 ##
-## - a ring on every machine you still have to wake, visible even when the
-##   machine is behind a wall, a gate or a floor, and
-## - an arrow at the edge of the screen pointing at anything that has gone
-##   off-screen entirely — including the ball.
+## Nothing is ever drawn on top of something the player can already see. An
+## earlier version put a ring on every pending machine so they showed through
+## walls, and it read as clutter sitting over the scene; the arrows carry the
+## same information without touching the picture.
 ##
 ## This exists so the CAMERA doesn't have to solve the problem. The old fix
 ## was to keep swinging the shot around to chase whatever mattered, which made
-## long rooms feel like they were fighting the player. Markers report where
+## long rooms feel like they were fighting the player. Arrows report where
 ## things are without moving the view at all, so the camera can sit still.
 ##
 ## Targets come from the level's WinConditionDetector, so no per-level setup is
-## needed: whatever a room counts as "required" is what gets a marker, and each
-## one disappears the moment it's woken.
+## needed: whatever a room counts as "required" is what can get an arrow, and
+## each one drops out the moment it's woken.
 
 const COLOR_TARGET := Color(1.0, 0.714, 0.153)   # amber — matches the HUD's progress colour
 const COLOR_BALL := Color(0.0, 0.898, 1.0)       # cyan — matches Factory Energy
 const EDGE_MARGIN := 44.0                        # how far in from the screen edge arrows sit
-const RING_RADIUS := 17.0
 const ARROW_SIZE := 15.0
 
 @export var ball_path: NodePath
@@ -78,14 +79,13 @@ func _draw() -> void:
 	for target in _pending:
 		if not is_instance_valid(target):
 			continue
-		_draw_marker(cam, target.global_position, COLOR_TARGET, pulse, true)
+		_draw_marker(cam, target.global_position, COLOR_TARGET, pulse)
 
-	# The ball only gets a marker when it has actually left the view — an
-	# always-on ring around something you can already see is just clutter.
 	if is_instance_valid(_ball):
-		_draw_marker(cam, _ball.global_position, COLOR_BALL, pulse, false)
+		_draw_marker(cam, _ball.global_position, COLOR_BALL, pulse)
 
-func _draw_marker(cam: Camera3D, world_pos: Vector3, color: Color, pulse: float, ring_when_visible: bool) -> void:
+## Nothing is drawn while `world_pos` is on screen — only once it leaves.
+func _draw_marker(cam: Camera3D, world_pos: Vector3, color: Color, pulse: float) -> void:
 	var behind: bool = cam.is_position_behind(world_pos)
 	var sp: Vector2 = cam.unproject_position(world_pos)
 	var centre: Vector2 = size * 0.5
@@ -98,17 +98,8 @@ func _draw_marker(cam: Camera3D, world_pos: Vector3, color: Color, pulse: float,
 		and sp.x > 0.0 and sp.x < size.x and sp.y > 0.0 and sp.y < size.y
 
 	if on_screen:
-		if ring_when_visible:
-			_draw_ring(sp, color, pulse)
 		return
 	_draw_edge_arrow(sp, centre, color, pulse)
-
-## Ring drawn at the object's real screen position, regardless of whether a
-## wall is in the way — that IS the "see it through walls" part.
-func _draw_ring(at: Vector2, color: Color, pulse: float) -> void:
-	var c := Color(color, 0.30 + 0.30 * pulse)
-	draw_arc(at, RING_RADIUS * (0.94 + 0.10 * pulse), 0.0, TAU, 28, c, 2.4, true)
-	draw_arc(at, RING_RADIUS * 0.42, 0.0, TAU, 16, Color(color, 0.55), 2.0, true)
 
 ## Arrow pinned inside the screen edge, pointing toward something off-view.
 func _draw_edge_arrow(target_sp: Vector2, centre: Vector2, color: Color, pulse: float) -> void:
