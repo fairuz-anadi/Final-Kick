@@ -20,18 +20,19 @@ background_mode = 1
 background_color = Color(0.059, 0.067, 0.082, 1)
 ambient_light_source = 1
 ambient_light_color = Color(0.35, 0.44, 0.5, 1)
-ambient_light_energy = 0.46
+ambient_light_energy = 0.56
 tonemap_mode = 3
 ssao_enabled = true
 ssao_intensity = 2.0
 glow_enabled = true
-glow_intensity = 0.5
+glow_intensity = 0.7
 glow_bloom = 0.08
 fog_enabled = true
 fog_light_color = Color(0.06, 0.08, 0.08, 1)
 fog_density = 0.006
 adjustment_enabled = true
 adjustment_contrast = 1.07
+adjustment_saturation = 1.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(14, 0.5, 26)
@@ -184,7 +185,7 @@ required_objects = Array[NodePath]([NodePath("../Gear1"), NodePath("../Vial1"), 
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 level_name = "LEVEL 17 — CASCADE"
-objective = "One kick. Let it ricochet"
+objective = "One kick into the pads can hit everything"
 ball_path = NodePath("../Ball")
 
 [node name="ResultScreen" parent="." instance=ExtResource("5")]

@@ -139,9 +139,15 @@ var _last_wheel_ms: int = 0
 # untouched. Set follow_target (e.g. the Ball) for a subtle horizontal drift
 # toward the action; big impacts also punch the FOV out briefly.
 @export var follow_target: NodePath
-@export var follow_amount: float = 0.12       # fraction of target offset applied
+# Constant drift toward the ball is OFF by default. It reads as the camera
+# never sitting still, which makes a long room genuinely hard to play — the
+# shot is supposed to hold steady and only move when the ball reaches a new
+# chamber (see waypoint_markers). Anything off-screen is reported by the HUD's
+# edge arrows instead of by moving the camera. Set above 0 per level only if
+# that specific room really wants a drifting shot.
+@export var follow_amount: float = 0.0        # fraction of target offset applied
 @export var follow_max_offset: float = 1.2    # meters, per horizontal axis
-@export var follow_smoothing: float = 3.0
+@export var follow_smoothing: float = 2.0
 @export var fov_punch_per_impact: float = 1.2 # degrees per unit of impact strength
 @export var fov_punch_max: float = 8.0
 @export var fov_recover_speed: float = 10.0   # degrees per second back to rest
@@ -150,16 +156,20 @@ var _last_wheel_ms: int = 0
 # frame — a hard kick, or the player orbiting/zooming away — the camera turns
 # just enough to keep it inside `frame_margin` of the view cone. Additive and
 # smoothed on top of everything else; identity while the ball is well framed.
+# Deliberately a last resort, not a follow-cam. At frame_margin 0.94 the view
+# only turns once the ball is almost completely out of shot, and it turns
+# slowly — so a normal rally leaves the camera perfectly still, and the leash
+# only saves you from losing the ball entirely.
 @export var keep_ball_framed: bool = true
-@export var frame_margin: float = 0.8        # ball stays within this fraction of the half-FOV
-@export var frame_correct_speed: float = 4.0 # how quickly the view turns to recover it
+@export var frame_margin: float = 0.94       # ball stays within this fraction of the half-FOV
+@export var frame_correct_speed: float = 1.8 # how quickly the view turns to recover it
 # A ball sitting near the camera's feet (its spawn point in several levels)
 # is NOT an escape — correcting for it would pitch the whole shot floor-ward
 # and turn a front view into a top-down view. The leash only engages beyond
 # frame_min_distance (ramping in over ~2m so it never pops), and is capped at
 # frame_max_correction so the composed shot always stays recognizable.
 @export var frame_min_distance: float = 5.0
-@export var frame_max_correction: float = 35.0  # degrees
+@export var frame_max_correction: float = 20.0  # degrees
 
 var _frame_quat := Quaternion.IDENTITY
 
@@ -180,8 +190,8 @@ enum CamState { FIXED, FOLLOWING, TRANSITIONING }
 @export var arrival_targets: Array[NodePath] = []    # same indexing: node whose vicinity ends FOLLOWING
 @export var arrival_radius: float = 2.5              # meters, horizontal distance to arrival_target
 @export var chase_smoothing: float = 5.0             # lerp speed while FOLLOWING; separate from follow_smoothing (that's the always-on subtle drift, not this)
-@export var waypoint_move_time: float = 1.2
-@export var waypoint_rotate_time: float = 0.6
+@export var waypoint_move_time: float = 1.8
+@export var waypoint_rotate_time: float = 0.9
 # How many `_on_target_activated()` calls the *current* stage needs before the
 # camera actually leaves — e.g. a chamber with two interlocked gears both
 # visible in the same fixed shot needs both hit, not just the first, or the

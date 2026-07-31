@@ -85,8 +85,14 @@ func _ready() -> void:
 	# are sharing one keyboard and the room looks identical on both turns.
 	if Versus.active:
 		_level_label.text = "%s  ·  %s" % [Versus.tag(), level_name]
+		const TURN_COLORS := [
+			Color(0.0, 0.898, 1.0),    # P1 cyan
+			Color(1.0, 0.239, 0.506),  # P2 pink
+			Color(0.24, 1.0, 0.65),    # P3 mint
+			Color(1.0, 0.714, 0.153),  # P4 amber
+		]
 		_level_label.add_theme_color_override("font_color",
-			COLOR_ENERGY if Versus.current == 0 else COLOR_WARNING)
+			TURN_COLORS[clampi(Versus.current, 0, TURN_COLORS.size() - 1)])
 	if _ball == null:
 		push_warning("HUD: ball_path not set or Ball not found — HUD will stay idle")
 		return

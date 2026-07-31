@@ -20,18 +20,19 @@ background_mode = 1
 background_color = Color(0.059, 0.067, 0.082, 1)
 ambient_light_source = 1
 ambient_light_color = Color(0.36, 0.42, 0.53, 1)
-ambient_light_energy = 0.45
+ambient_light_energy = 0.55
 tonemap_mode = 3
 ssao_enabled = true
 ssao_intensity = 2.0
 glow_enabled = true
-glow_intensity = 0.35
+glow_intensity = 0.55
 glow_bloom = 0.05
 fog_enabled = true
 fog_light_color = Color(0.06, 0.07, 0.09, 1)
 fog_density = 0.006
 adjustment_enabled = true
 adjustment_contrast = 1.05
+adjustment_saturation = 1.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(8, 0.5, 64)
@@ -96,7 +97,7 @@ current = true
 fov = 85.0
 script = ExtResource("2")
 follow_target = NodePath("../Ball")
-follow_amount = 0.08
+follow_amount = 0.0
 follow_max_offset = 2.0
 waypoint_markers = Array[NodePath]([NodePath("../CamWaypointStation2"), NodePath("../CamWaypointStation3")])
 arrival_targets = Array[NodePath]([NodePath("../Gear2"), NodePath("../Gear3")])
@@ -200,7 +201,7 @@ required_objects = Array[NodePath]([NodePath("../Gear1"), NodePath("../WireNode1
 
 [node name="HUD" parent="." instance=ExtResource("4")]
 level_name = "LEVEL 7 — THE LONG CHAIN"
-objective = "Wake every machine down the line"
+objective = "Hit every machine down the long hall"
 ball_path = NodePath("../Ball")
 
 [node name="ResultScreen" parent="." instance=ExtResource("5")]
