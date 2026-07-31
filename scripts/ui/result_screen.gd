@@ -23,6 +23,16 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/levels/level_8.tscn",
 	"res://scenes/levels/level_9.tscn",
 	"res://scenes/levels/level_10.tscn",
+	"res://scenes/levels/level_11.tscn",
+	"res://scenes/levels/level_12.tscn",
+	"res://scenes/levels/level_13.tscn",
+	"res://scenes/levels/level_14.tscn",
+	"res://scenes/levels/level_15.tscn",
+	"res://scenes/levels/level_16.tscn",
+	"res://scenes/levels/level_17.tscn",
+	"res://scenes/levels/level_18.tscn",
+	"res://scenes/levels/level_19.tscn",
+	"res://scenes/levels/level_20.tscn",
 ]
 
 @export var clear_music_volume_db: float = -4.0

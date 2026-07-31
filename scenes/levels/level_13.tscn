@@ -1,0 +1,211 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/ball.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/camera_director.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/win_condition_detector.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/gear.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/vial.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/fuse_switch.tscn" id="9"]
+[ext_resource type="Material" path="res://assets/materials/concrete.tres" id="10"]
+[ext_resource type="Material" path="res://assets/materials/ball_device.tres" id="11"]
+[ext_resource type="Material" path="res://assets/materials/wire_glow.tres" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/kick_trail.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/ceiling_light.tscn" id="14"]
+[ext_resource type="Material" path="res://assets/materials/hazard_orange.tres" id="15"]
+
+[sub_resource type="Environment" id="Environment_factory"]
+background_mode = 1
+background_color = Color(0.059, 0.067, 0.082, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.36, 0.43, 0.55, 1)
+ambient_light_energy = 0.46
+tonemap_mode = 3
+ssao_enabled = true
+ssao_intensity = 2.0
+glow_enabled = true
+glow_intensity = 0.42
+glow_bloom = 0.06
+fog_enabled = true
+fog_light_color = Color(0.06, 0.07, 0.09, 1)
+fog_density = 0.006
+adjustment_enabled = true
+adjustment_contrast = 1.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(12, 0.5, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(12, 0.5, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sidewall"]
+size = Vector3(0.5, 3, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sidewall"]
+size = Vector3(0.5, 3, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backwall"]
+size = Vector3(12, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_backwall"]
+size = Vector3(12, 3, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(12, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(12, 3, 0.6)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ball"]
+friction = 0.3
+bounce = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ball"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_strap"]
+inner_radius = 0.52
+outer_radius = 0.6
+
+[node name="Level13" type="Node3D"]
+editor_description = "Room 13 — Fuse Box. Introduces the FuseSwitch. BlastDoor seals the room at z=-6 and there is no way past it. FuseSwitch sits in the near half; hitting it retracts the door for 5 seconds, and the ball has to already be moving to make it through. The counterpart to Room 06's rotating gate: there you waited for the window, here you open it yourself — and you're racing your own timer."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_factory")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.4, 0.4, 0, 0.7, 0.7, -0.6, -0.6, 0.6, 0, 5, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.66
+shadow_enabled = true
+
+[node name="CeilingLight1" parent="." instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 6)
+
+[node name="CeilingLight2" parent="." instance=ExtResource("14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -12)
+
+[node name="DoorLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -6)
+light_color = Color(1, 0.65, 0.25, 1)
+light_energy = 1.3
+omni_range = 7.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.87, 0.49, 0, -0.49, 0.87, 0, 15, 26)
+current = true
+fov = 80.0
+script = ExtResource("2")
+follow_target = NodePath("../Ball")
+orbit_pivot_node = NodePath("../Ball")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -2)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = ExtResource("10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftWall" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LeftWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, -2)
+mesh = SubResource("BoxMesh_sidewall")
+surface_material_override/0 = ExtResource("10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.5, -2)
+shape = SubResource("BoxShape3D_sidewall")
+
+[node name="RightWall" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RightWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -2)
+mesh = SubResource("BoxMesh_sidewall")
+surface_material_override/0 = ExtResource("10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -2)
+shape = SubResource("BoxShape3D_sidewall")
+
+[node name="BackWall" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -17)
+mesh = SubResource("BoxMesh_backwall")
+surface_material_override/0 = ExtResource("10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -17)
+shape = SubResource("BoxShape3D_backwall")
+
+[node name="BlastDoor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BlastDoor"]
+mesh = SubResource("BoxMesh_door")
+surface_material_override/0 = ExtResource("15")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BlastDoor"]
+shape = SubResource("BoxShape3D_door")
+
+[node name="FuseSwitch1" parent="." instance=ExtResource("9")]
+editor_description = "Opens BlastDoor for 5 seconds. Placed off to the side so the player has to spend a kick on it deliberately."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, 2)
+linked_doors = Array[NodePath]([NodePath("../BlastDoor")])
+open_seconds = 5.0
+
+[node name="Gear1" parent="." instance=ExtResource("7")]
+editor_description = "Near half — reachable before the door matters."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.6, 4)
+
+[node name="Gear2" parent="." instance=ExtResource("7")]
+editor_description = "Behind the blast door."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.6, -12)
+
+[node name="Vial1" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, -13.5)
+
+[node name="Ball" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 9)
+mass = 0.45
+physics_material_override = SubResource("PhysicsMaterial_ball")
+script = ExtResource("1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = ExtResource("11")
+
+[node name="Strap" type="MeshInstance3D" parent="Ball"]
+mesh = SubResource("TorusMesh_strap")
+surface_material_override/0 = ExtResource("12")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ball"]
+shape = SubResource("SphereShape3D_ball")
+
+[node name="KickTrail" parent="Ball" instance=ExtResource("13")]
+
+[node name="WinConditionDetector" type="Node" parent="."]
+script = ExtResource("3")
+required_objects = Array[NodePath]([NodePath("../Gear1"), NodePath("../Gear2"), NodePath("../Vial1")])
+
+[node name="HUD" parent="." instance=ExtResource("4")]
+level_name = "LEVEL 13 — FUSE BOX"
+objective = "Trip the fuse, then run for it"
+ball_path = NodePath("../Ball")
+
+[node name="ResultScreen" parent="." instance=ExtResource("5")]
+hud_path = NodePath("../HUD")
+
+[node name="PauseMenu" parent="." instance=ExtResource("6")]
+
+[connection signal="big_impact" from="Ball" to="Camera3D" method="_on_big_impact"]
+[connection signal="level_complete" from="WinConditionDetector" to="Camera3D" method="_on_level_complete"]
+[connection signal="level_complete" from="WinConditionDetector" to="ResultScreen" method="show_result"]
+[connection signal="progress_changed" from="WinConditionDetector" to="HUD" method="on_progress"]
