@@ -23,6 +23,16 @@ const LEVEL_ORDER: Array[String] = [
 	"res://scenes/levels/level_8.tscn",
 	"res://scenes/levels/level_9.tscn",
 	"res://scenes/levels/level_10.tscn",
+	"res://scenes/levels/level_11.tscn",
+	"res://scenes/levels/level_12.tscn",
+	"res://scenes/levels/level_13.tscn",
+	"res://scenes/levels/level_14.tscn",
+	"res://scenes/levels/level_15.tscn",
+	"res://scenes/levels/level_16.tscn",
+	"res://scenes/levels/level_17.tscn",
+	"res://scenes/levels/level_18.tscn",
+	"res://scenes/levels/level_19.tscn",
+	"res://scenes/levels/level_20.tscn",
 ]
 
 @export var clear_music_volume_db: float = -4.0
@@ -99,6 +109,8 @@ func show_result() -> void:
 
 const COLOR_P1 := Color(0.0, 0.898, 1.0)      # cyan
 const COLOR_P2 := Color(1.0, 0.239, 0.506)    # pink
+const COLOR_P3 := Color(0.24, 1.0, 0.65)      # mint
+const COLOR_P4 := Color(1.0, 0.714, 0.153)    # amber
 const COLOR_GOLD := Color(0.961, 0.651, 0.137)
 
 ## What the NEXT button should do in a duel. Tracked here rather than re-read
@@ -118,33 +130,33 @@ func _show_versus(level_score: int) -> void:
 	_versus_handoff = false
 	_versus_round_done = false
 
-	if Versus.is_first_turn():
-		# Player 1 is done. Hand the keyboard over for the SAME room.
+	if Versus.has_next_player():
+		# Somebody still hasn't played this room — hand the keyboard on.
 		_versus_handoff = true
-		_title_label.text = "%s — ROOM %d" % [Versus.tag(0), _room_number()]
-		_title_label.add_theme_color_override("font_color", COLOR_P1)
-		_score_label.text = "%s SCORED  %d" % [Versus.names[0], level_score]
-		_next_button.text = ">>  PASS TO %s" % Versus.names[1].to_upper()
+		_title_label.text = "%s — ROOM %d" % [Versus.tag(), _room_number()]
+		_title_label.add_theme_color_override("font_color", _player_color(Versus.current))
+		_score_label.text = "%s SCORED  %d" % [Versus.current_name(), level_score]
+		_next_button.text = ">>  PASS TO %s" % Versus.next_player_name().to_upper()
 		return
 
-	# Player 2 is done — show both scores side by side, with the standings and
-	# totals projected as if this room were already banked.
+	# Everyone has played this room — show the comparison, with standings and
+	# totals projected as if it were already banked.
 	_versus_round_done = true
-	var p1: int = Versus.round_scores[0]
-	var p2: int = Versus.round_scores[1]
 	var room_winner := Versus.round_winner()
 
-	var rooms := [Versus.rooms_won[0], Versus.rooms_won[1]]
-	if room_winner >= 0:
-		rooms[room_winner] += 1
-	var totals := [Versus.totals[0] + p1, Versus.totals[1] + p2]
-	var standing := "%s  %d  —  %d  %s" % [Versus.names[0], rooms[0], rooms[1], Versus.names[1]]
+	var extra_rooms: Array[int] = []
+	var score_parts: PackedStringArray = []
+	var total_parts: PackedStringArray = []
+	for i in Versus.player_count():
+		extra_rooms.append(1 if i == room_winner else 0)
+		score_parts.append("%s  %d" % [Versus.names[i], Versus.round_scores[i]])
+		total_parts.append("%s   %d" % [Versus.names[i], Versus.totals[i] + Versus.round_scores[i]])
 
-	_score_label.text = "%s  %d      ·      %s  %d" % [
-		Versus.names[0], p1, Versus.names[1], p2]
-	_stats_label.text = "MATCH TOTAL\n%s   %d\n%s   %d" % [
-		Versus.names[0], totals[0], Versus.names[1], totals[1]]
+	_score_label.text = "      ·      ".join(score_parts)
+	_stats_label.text = "MATCH TOTAL\n" + "\n".join(total_parts)
 	_flawless_badge.visible = false
+
+	var standing := Versus.standings_with(extra_rooms)
 
 	if _next_scene() != ending_scene:
 		_title_label.text = "ROOM %d  ·  %s" % [_room_number(), standing]
@@ -154,13 +166,17 @@ func _show_versus(level_score: int) -> void:
 			_rank_label.add_theme_color_override("font_color", COLOR_GOLD)
 		else:
 			_rank_label.text = "%s TAKES THE ROOM" % Versus.names[room_winner].to_upper()
-			_rank_label.add_theme_color_override("font_color",
-				COLOR_P1 if room_winner == 0 else COLOR_P2)
+			_rank_label.add_theme_color_override("font_color", _player_color(room_winner))
 		_next_button.text = ">>  NEXT ROOM"
 		return
 
-	# Final room cleared by both players — the match is over.
-	var champion := -1 if totals[0] == totals[1] else (0 if totals[0] > totals[1] else 1)
+	# Final room cleared by everyone — the match is over. Decided on the
+	# projected totals, since the room still isn't banked at this point.
+	var projected: Array[int] = []
+	for i in Versus.player_count():
+		projected.append(Versus.totals[i] + Versus.round_scores[i])
+	var champion := Versus._best(projected)
+
 	_title_label.text = "MATCH OVER  ·  %s" % standing
 	_title_label.add_theme_color_override("font_color", COLOR_GOLD)
 	if champion < 0:
@@ -168,9 +184,17 @@ func _show_versus(level_score: int) -> void:
 		_rank_label.add_theme_color_override("font_color", COLOR_GOLD)
 	else:
 		_rank_label.text = "%s WINS!" % Versus.names[champion].to_upper()
-		_rank_label.add_theme_color_override("font_color",
-			COLOR_P1 if champion == 0 else COLOR_P2)
+		_rank_label.add_theme_color_override("font_color", _player_color(champion))
 	_next_button.text = ">>  SEE THE ENDING"
+
+## One colour per player slot, reused by the HUD badge so a player's colour
+## means the same thing everywhere.
+func _player_color(index: int) -> Color:
+	match index:
+		0: return COLOR_P1
+		1: return COLOR_P2
+		2: return COLOR_P3
+		_: return COLOR_P4
 
 ## 1-based index of the room being played, for the versus headings.
 func _room_number() -> int:

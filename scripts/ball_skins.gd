@@ -20,7 +20,17 @@ const SKINS := [
 	{"albedo": Color(0.7, 0.78, 0.82), "emission": Color(0.05, 0.55, 1.0), "accent": Color(0.5, 0.85, 1.0), "energy": 0.95},       # 7 — electric blue
 	{"albedo": Color(0.82, 0.8, 0.65), "emission": Color(1.0, 0.82, 0.05), "accent": Color(1.0, 0.95, 0.6), "energy": 1.1},        # 8 — gold
 	{"albedo": Color(0.78, 0.78, 0.82), "emission": Color(0.85, 0.9, 1.0), "accent": Color(1.0, 1.0, 1.0), "energy": 1.35},        # 9 — white-hot
-	{"albedo": Color(0.1, 0.1, 0.12), "emission": Color(1.0, 0.08, 0.1), "accent": Color(1.0, 0.6, 0.15), "energy": 1.8},          # 10 — final, dark chrome + red core + molten rim
+	{"albedo": Color(0.1, 0.1, 0.12), "emission": Color(1.0, 0.08, 0.1), "accent": Color(1.0, 0.6, 0.15), "energy": 1.8},          # 10 — dark chrome + red core, end of the first half
+	{"albedo": Color(0.72, 0.78, 0.8), "emission": Color(0.1, 0.85, 0.75), "accent": Color(0.6, 1.0, 0.95), "energy": 0.6},       # 11 — teal, the second half opens cool again
+	{"albedo": Color(0.8, 0.76, 0.72), "emission": Color(0.95, 0.45, 0.15), "accent": Color(1.0, 0.75, 0.35), "energy": 0.75},    # 12 — copper
+	{"albedo": Color(0.74, 0.76, 0.84), "emission": Color(0.35, 0.4, 1.0), "accent": Color(0.7, 0.75, 1.0), "energy": 0.9},       # 13 — deep blue
+	{"albedo": Color(0.82, 0.74, 0.8), "emission": Color(0.9, 0.2, 0.85), "accent": Color(1.0, 0.6, 0.95), "energy": 1.05},       # 14 — magenta
+	{"albedo": Color(0.76, 0.82, 0.72), "emission": Color(0.55, 1.0, 0.15), "accent": Color(0.85, 1.0, 0.5), "energy": 1.2},      # 15 — acid lime
+	{"albedo": Color(0.8, 0.78, 0.74), "emission": Color(1.0, 0.55, 0.0), "accent": Color(1.0, 0.85, 0.4), "energy": 1.35},       # 16 — furnace orange
+	{"albedo": Color(0.78, 0.74, 0.86), "emission": Color(0.5, 0.0, 1.0), "accent": Color(0.8, 0.45, 1.0), "energy": 1.5},        # 17 — ultraviolet
+	{"albedo": Color(0.74, 0.84, 0.78), "emission": Color(0.0, 1.0, 0.55), "accent": Color(0.6, 1.0, 0.8), "energy": 1.65},       # 18 — reactor green
+	{"albedo": Color(0.86, 0.82, 0.7), "emission": Color(1.0, 0.9, 0.35), "accent": Color(1.0, 1.0, 0.75), "energy": 1.85},       # 19 — solar
+	{"albedo": Color(0.06, 0.06, 0.08), "emission": Color(1.0, 1.0, 1.0), "accent": Color(0.4, 0.95, 1.0), "energy": 2.2},        # 20 — the last one: black chrome, white core
 ]
 
 func _skin_for_level(level_number: int) -> Dictionary:
@@ -71,7 +81,14 @@ const BASE_RADIUS := 0.5  # matches the ball's SphereMesh / ghost trail marker
 
 ## 0 = bare sphere, up to 4 = fully decked out (levels 9-10).
 func _tier_for_level(level_number: int) -> int:
-	return clampi((level_number - 1) / 2, 0, 4)
+	# The five decoration tiers are spread evenly across however many skins are
+	# defined, rather than one tier per two levels. With a fixed /2 the ball was
+	# fully decked out by room 9 and stopped visibly growing for the entire back
+	# half of the game — deriving it from SKINS.size() keeps the progression
+	# stretching to the last room however many rooms there end up being.
+	var span: int = maxi(SKINS.size(), 1)
+	var tier: int = int(floor(float(level_number - 1) * 5.0 / float(span)))
+	return clampi(tier, 0, 4)
 
 ## Rebuilds the decoration set on `visual_mesh` for `level_number`. Safe to
 ## call more than once — previous decorations (tagged via metadata) are

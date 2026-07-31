@@ -1,6 +1,7 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/target_markers.gd" id="20"]
 [ext_resource type="Material" path="res://assets/materials/ghost_material.tres" id="2"]
 [ext_resource type="Shader" path="res://assets/shaders/rewind_overlay.gdshader" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="4"]
@@ -158,6 +159,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="TargetMarkers" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20")
 
 [node name="Crosshair" type="Control" parent="."]
 unique_name_in_owner = true

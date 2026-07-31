@@ -3,7 +3,7 @@
 > Kick. Rewind. Kick harder — until the dead factory breathes.
 
 A 3D physics-puzzle game built in **Godot 4.7**. You're the last hope of a
-factory that forgot how to move: one busted kicking device, ten dead rooms,
+factory that forgot how to move: one busted kicking device, twenty dead rooms,
 and a rewind button. Line up a kick, watch the chain ripple through gears,
 wires and vials — and if it dies halfway, scrub time backward and try a
 better angle.
@@ -39,7 +39,7 @@ mouse required — not a mobile game.
 ## How to play
 
 **Goal:** wake every machine in the room — gears, wire panels, vials — to
-complete it. Ten rooms total; each one adds a new twist.
+complete it. Twenty rooms total; each one adds a new twist.
 
 | Input | Action |
 |---|---|
@@ -79,6 +79,9 @@ complete it. Ten rooms total; each one adds a new twist.
 - **Chain reactions** — gears spin machinery, vials widen the blast, wire grids surge power along the chain
 - **Leaking Vials** — some chemicals detonate on their own schedule, and a self-triggered blast doesn't count
 - **Twin Circuits** — a forked room with a long drop in the middle; both sides need a perfect line
+- **Bumpers** — sprung pads that fling the ball around corners you can't shoot past
+- **Conveyor belts** — powered floor that carries the ball whether you're ready or not
+- **Fuse switches** — trip one to open a blast door, then race your own countdown
 - **Factory Energy** — each room visibly and audibly wakes up as you clear it
 - **Kick budget** — a per-room, difficulty-scaled kick limit; running dry doesn't lock you out, it just starts costing Factory Energy
 - **A real ending** — a celebration screen, a narrated closing story, and an auto-opening results dashboard

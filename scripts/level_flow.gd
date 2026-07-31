@@ -19,6 +19,16 @@ const HAS_INTRO := {
 	"res://scenes/levels/level_8.tscn": true,
 	"res://scenes/levels/level_9.tscn": true,
 	"res://scenes/levels/level_10.tscn": true,
+	"res://scenes/levels/level_11.tscn": true,
+	"res://scenes/levels/level_12.tscn": true,
+	"res://scenes/levels/level_13.tscn": true,
+	"res://scenes/levels/level_14.tscn": true,
+	"res://scenes/levels/level_15.tscn": true,
+	"res://scenes/levels/level_16.tscn": true,
+	"res://scenes/levels/level_17.tscn": true,
+	"res://scenes/levels/level_18.tscn": true,
+	"res://scenes/levels/level_19.tscn": true,
+	"res://scenes/levels/level_20.tscn": true,
 }
 
 func go_to_level(path: String) -> void:

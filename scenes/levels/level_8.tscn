@@ -20,18 +20,19 @@ background_mode = 1
 background_color = Color(0.055, 0.08, 0.065, 1)
 ambient_light_source = 1
 ambient_light_color = Color(0.38, 0.56, 0.46, 1)
-ambient_light_energy = 0.48
+ambient_light_energy = 0.58
 tonemap_mode = 3
 ssao_enabled = true
 ssao_intensity = 2.0
 glow_enabled = true
-glow_intensity = 0.45
+glow_intensity = 0.65
 glow_bloom = 0.07
 fog_enabled = true
 fog_light_color = Color(0.08, 0.12, 0.09, 1)
 fog_density = 0.007
 adjustment_enabled = true
 adjustment_contrast = 1.05
+adjustment_saturation = 1.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(10, 0.5, 17)
@@ -176,7 +177,7 @@ hud_path = NodePath("../HUD")
 
 [node name="HUD" parent="." instance=ExtResource("5")]
 level_name = "LEVEL 8 — LEAKING VIALS"
-objective = "Trigger every vial before it destabilizes"
+objective = "Break all the vials before their timers run out"
 ball_path = NodePath("../Ball")
 
 [node name="ResultScreen" parent="." instance=ExtResource("6")]

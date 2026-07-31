@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/fuse_switch.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/brass.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/dark_metal.tres" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_lamp"]
+radius = 0.55
+height = 1.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_lamp"]
+radius = 0.62
+
+[node name="FuseSwitch" type="Area3D"]
+editor_description = "Hit it to retract its linked_doors for open_seconds, then they slam shut. Set linked_doors to the StaticBody3D door nodes in the level. Lamp glows while the doors are open. See fuse_switch.gd."
+script = ExtResource("1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_lamp")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, 0.25, 0, 0, 0, 0.7, 0, -0.5, 0)
+mesh = SubResource("SphereMesh_lamp")
+surface_material_override/0 = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_lamp")

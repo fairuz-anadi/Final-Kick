@@ -1,119 +1,184 @@
 extends Control
-## Title screen. Entry point of the game — Start prompts for a leaderboard
-## name first, then loads the current playable level. Space (the "kick"
-## action) also starts, so the first input the game teaches is the same one
-## the whole game runs on — but only while the name prompt isn't up.
+## Title screen. Three options: MAIN MENU, PLAY, QUIT.
 ##
-## 2 PLAYERS opens the same prompt with a second name field, and starts a
-## local hot-seat duel instead of a solo run (see versus.gd).
+## PLAY opens a two-step setup instead of jumping straight in:
+##   1. How many players? (1 = solo, 2-4 = local hot-seat) then START
+##   2. Type a name for each player, then KICK OFF
+##
+## Space (the "kick" action) also opens setup, so the first input the game
+## teaches is the same one the whole game runs on — but only while no panel
+## or overlay is already up.
 
 @export var start_scene: String = "res://scenes/levels/level_1.tscn"
 
-@onready var _name_prompt: Control = %NamePrompt
-@onready var _prompt_title: Label = %Title
-@onready var _name_edit: LineEdit = %NameEdit
-@onready var _name_edit_2: LineEdit = %NameEdit2
+@onready var _setup: Control = %SetupPanel
+@onready var _step_count: Control = %StepCount
+@onready var _step_names: Control = %StepNames
+@onready var _count_buttons: HBoxContainer = %CountButtons
+@onready var _count_hint: Label = %CountHint
+@onready var _name_rows: VBoxContainer = %NameRows
+@onready var _warning: Label = %SetupWarning
 @onready var _go_button: Button = %GoButton
-@onready var _name_warning: Label = %NameWarning
+@onready var _back_button: Button = %BackButton
 
-## True while the prompt is collecting two names for a hot-seat match.
-var _versus_mode: bool = false
+## 1 = solo. 2-4 = hot-seat match.
+var _players: int = 1
+var _name_edits: Array[LineEdit] = []
+
+const PLAYER_COLORS := [
+	Color(0.0, 0.898, 1.0),    # P1 cyan
+	Color(1.0, 0.239, 0.506),  # P2 pink
+	Color(0.24, 1.0, 0.65),    # P3 mint
+	Color(1.0, 0.714, 0.153),  # P4 amber
+]
 
 func _ready() -> void:
-	_name_prompt.visible = false
-	# Arriving at the title (fresh boot, quitting a run mid-way, or finishing
-	# one) always releases the previous player's name — the next run must
-	# enter its own, so a new player at the same machine gets a clean slate.
-	# A hot-seat match never survives leaving the title either.
+	_setup.visible = false
+	# Arriving at the title always releases the previous session — a new group
+	# at the same machine gets a clean slate.
 	Leaderboard.pending_name = ""
 	Versus.stop()
-	_name_edit.text = ""
-	_name_edit_2.text = ""
-	_name_edit.text_changed.connect(_on_name_text_changed)
-	_name_edit_2.text_changed.connect(_on_name_text_changed)
-	_on_name_text_changed("")
-
-## The run can't start without a name: START stays dead until every visible
-## name field has something in it (both of them in 2-player mode), and lights
-## up as soon as they do. Typing also clears any earlier warning.
-func _on_name_text_changed(_new_text: String = "") -> void:
-	_go_button.disabled = not _names_valid()
-	if _names_valid():
-		_name_warning.visible = false
-
-func _names_valid() -> bool:
-	if _name_edit.text.strip_edges().is_empty():
-		return false
-	if _versus_mode and _name_edit_2.text.strip_edges().is_empty():
-		return false
-	return true
+	for i in _count_buttons.get_child_count():
+		var b := _count_buttons.get_child(i) as Button
+		if b:
+			b.pressed.connect(_on_count_chosen.bind(i + 1))
 
 func _unhandled_input(event: InputEvent) -> void:
-	# The Space-to-start shortcut stays dead while the name prompt OR any
-	# overlay (main menu, leaderboard, settings, …) is up — otherwise Space
-	# opens the name prompt hidden UNDER the overlay and steals keyboard
-	# focus, and the next Enter launches the game mid-menu.
-	if _name_prompt.visible:
-		# Escape backs out of the prompt — same as its BACK button.
+	if _setup.visible:
 		if event.is_action_pressed("ui_cancel"):
-			_on_name_back_pressed()
+			_on_back_pressed()
 		return
 	if _any_overlay_open():
 		return
 	if event.is_action_pressed("kick"):
-		_on_start_pressed()
+		_on_play_pressed()
 
 func _any_overlay_open() -> bool:
 	return MainMenuPanel.is_open() or LeaderboardPanel.is_open() \
 		or SettingsPanel.is_open() or DifficultyPanel.is_open() \
 		or InstructionsPanel.is_open() or StoryPanel.is_open()
 
-func _on_start_pressed() -> void:
-	_open_prompt(false)
+# --- Step 1: how many players ------------------------------------------
 
-func _on_two_player_pressed() -> void:
-	_open_prompt(true)
+func _on_play_pressed() -> void:
+	_players = 1
+	_warning.visible = false
+	_show_step(true)
+	_setup.visible = true
+	_refresh_count_buttons()
 
-func _open_prompt(versus: bool) -> void:
-	_versus_mode = versus
-	_prompt_title.text = "ENTER BOTH NAMES" if versus else "ENTER YOUR NAME"
-	_name_edit.placeholder_text = "Player one..." if versus else "What should I call you..."
-	_name_edit_2.visible = versus
-	_name_warning.visible = false
-	_on_name_text_changed()
-	_name_prompt.visible = true
-	_name_edit.grab_focus()
+func _show_step(counting: bool) -> void:
+	_step_count.visible = counting
+	_step_names.visible = not counting
+	_go_button.text = ">>  START" if counting else ">>  KICK OFF"
 
-## Bound to both name fields' "text_submitted" (Enter key) and the Go
-## button's "pressed" — the latter carries no argument, hence the default.
-func _on_name_confirmed(_text: String = "") -> void:
-	# Enter on a LineEdit bypasses the disabled Go button — re-check here,
-	# and surface the warning so the refusal is visible, not silent.
+func _on_count_chosen(count: int) -> void:
+	_players = count
+	_warning.visible = false
+	_refresh_count_buttons()
+
+func _refresh_count_buttons() -> void:
+	for i in _count_buttons.get_child_count():
+		var b := _count_buttons.get_child(i) as Button
+		if b == null:
+			continue
+		var chosen: bool = (i + 1) == _players
+		b.button_pressed = chosen
+		b.add_theme_color_override("font_color",
+			PLAYER_COLORS[i] if chosen else Color(0.72, 0.76, 0.84))
+	_count_hint.text = "One player, one run at the leaderboard." if _players == 1 \
+		else "%d players share one keyboard and take turns on each room." % _players
+
+# --- Step 2: names ------------------------------------------------------
+
+func _build_name_rows() -> void:
+	for child in _name_rows.get_children():
+		child.queue_free()
+	_name_edits.clear()
+
+	var font: FontFile = load("res://assets/fonts/BubblegumSans-Regular.ttf")
+	for i in _players:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 20)
+		_name_rows.add_child(row)
+
+		var tag := Label.new()
+		tag.text = "P%d" % (i + 1) if _players > 1 else "YOU"
+		tag.custom_minimum_size = Vector2(76, 0)
+		tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if font:
+			tag.add_theme_font_override("font", font)
+		tag.add_theme_font_size_override("font_size", 28)
+		tag.add_theme_color_override("font_color", PLAYER_COLORS[i])
+		row.add_child(tag)
+
+		var edit := LineEdit.new()
+		edit.custom_minimum_size = Vector2(360, 58)
+		edit.add_theme_font_size_override("font_size", 24)
+		edit.max_length = 16
+		edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		edit.placeholder_text = "Name for player %d..." % (i + 1) if _players > 1 \
+			else "What should I call you..."
+		edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		edit.text_changed.connect(_on_any_name_changed)
+		edit.text_submitted.connect(func(_t: String): _on_go_pressed())
+		row.add_child(edit)
+		_name_edits.append(edit)
+
+	if not _name_edits.is_empty():
+		_name_edits[0].call_deferred("grab_focus")
+
+func _on_any_name_changed(_text: String = "") -> void:
+	_go_button.disabled = not _names_valid()
+	if _names_valid():
+		_warning.visible = false
+
+func _names_valid() -> bool:
+	for edit in _name_edits:
+		if edit.text.strip_edges().is_empty():
+			return false
+	return true
+
+# --- Buttons ------------------------------------------------------------
+
+## GO advances step 1 -> step 2, then starts the game from step 2.
+func _on_go_pressed(_text: String = "") -> void:
+	if _step_count.visible:
+		_show_step(false)
+		_build_name_rows()
+		_on_any_name_changed()
+		return
+
 	if not _names_valid():
-		_name_warning.text = "BOTH PLAYERS NEED A NAME" if _versus_mode \
+		_warning.text = "EVERY PLAYER NEEDS A NAME" if _players > 1 \
 			else "TYPE A NAME TO CONTINUE"
-		_name_warning.visible = true
-		if _name_edit.text.strip_edges().is_empty():
-			_name_edit.grab_focus()
-		else:
-			_name_edit_2.grab_focus()
+		_warning.visible = true
+		for edit in _name_edits:
+			if edit.text.strip_edges().is_empty():
+				edit.grab_focus()
+				break
 		return
 
 	ScoreManager.reset_run()
-	if _versus_mode:
-		Versus.start(_name_edit.text, _name_edit_2.text)
-		# Player 1's name is the one on the board while they're up; the result
-		# screen swaps it over on the hand-off.
+	if _players > 1:
+		var entered: Array[String] = []
+		for edit in _name_edits:
+			entered.append(edit.text.strip_edges())
+		Versus.start(entered)
 		Leaderboard.pending_name = ""
 	else:
 		Versus.stop()
-		Leaderboard.pending_name = _name_edit.text.strip_edges()
+		Leaderboard.pending_name = _name_edits[0].text.strip_edges()
 	SceneTransition.go(start_scene)
 
-## Close the name prompt without starting — a mis-clicked START shouldn't
-## trap the player in the prompt.
-func _on_name_back_pressed() -> void:
-	_name_prompt.visible = false
+## BACK steps names -> count, then count -> closed.
+func _on_back_pressed() -> void:
+	if _step_names.visible:
+		_show_step(true)
+		_warning.visible = false
+		_refresh_count_buttons()
+		return
+	_setup.visible = false
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()

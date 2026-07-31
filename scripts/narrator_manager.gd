@@ -22,7 +22,17 @@ const LEVEL_LINES := {
 	"res://scenes/levels/level_7.tscn": ["He walked this hall every morning.", "He greeted every machine by name."],
 	"res://scenes/levels/level_8.tscn": ["His notes warn: the vials never wait.", "Chemistry keeps its own schedule."],
 	"res://scenes/levels/level_9.tscn": ["Two circuits. One heartbeat.", "Both sides need you."],
-	"res://scenes/levels/level_10.tscn": ["His final page says only:", "'Everything, once more.'"],
+	"res://scenes/levels/level_10.tscn": ["This was his floor.", "Thirty years, alone."],
+	"res://scenes/levels/level_11.tscn": ["He hated walking the long way round.", "So he built a shortcut."],
+	"res://scenes/levels/level_12.tscn": ["Everything here moves.", "Make sure it's moving your way."],
+	"res://scenes/levels/level_13.tscn": ["No handle. No key.", "Just a fuse, and a few seconds."],
+	"res://scenes/levels/level_14.tscn": ["Two ways through.", "He never said which was his."],
+	"res://scenes/levels/level_15.tscn": ["Order matters here.", "Get it wrong and the door decides for you."],
+	"res://scenes/levels/level_16.tscn": ["The belt keeps its own time.", "You just have to be on it."],
+	"res://scenes/levels/level_17.tscn": ["One kick, he used to say.", "If you find the right line."],
+	"res://scenes/levels/level_18.tscn": ["Nothing in this room waits.", "Not the belt. Not the glass."],
+	"res://scenes/levels/level_19.tscn": ["Two doors, one moment.", "Choose how greedy you are."],
+	"res://scenes/levels/level_20.tscn": ["His final page says only:", "'Everything, once more.'"],
 }
 
 ## Spoken once the level's last machine wakes — small rewards that keep
@@ -36,7 +46,17 @@ const LEVEL_COMPLETE_LINES := {
 	"res://scenes/levels/level_7.tscn": ["Every machine, greeted by name."],
 	"res://scenes/levels/level_8.tscn": ["Right on schedule after all."],
 	"res://scenes/levels/level_9.tscn": ["Both circuits, beating as one."],
-	"res://scenes/levels/level_10.tscn": ["Listen. The whole factory is singing."],
+	"res://scenes/levels/level_10.tscn": ["His floor is awake. Keep going."],
+	"res://scenes/levels/level_11.tscn": ["Around the corner. Just like he drew it."],
+	"res://scenes/levels/level_12.tscn": ["The line is moving again."],
+	"res://scenes/levels/level_13.tscn": ["Straight through, before it closed."],
+	"res://scenes/levels/level_14.tscn": ["Whichever way that was — it worked."],
+	"res://scenes/levels/level_15.tscn": ["Right order. Right second."],
+	"res://scenes/levels/level_16.tscn": ["You let the factory do the timing."],
+	"res://scenes/levels/level_17.tscn": ["It never touched the floor, did it."],
+	"res://scenes/levels/level_18.tscn": ["Beat the glass. Barely."],
+	"res://scenes/levels/level_19.tscn": ["Both bays, one window."],
+	"res://scenes/levels/level_20.tscn": ["Listen. The whole factory is singing."],
 }
 
 const DEATH_LINE := "Not every kick finds its target."
