@@ -49,6 +49,9 @@ var _subtitle: Label
 var _skip_button: Button
 
 var _music_player: AudioStreamPlayer
+## Web only: false until the player's first click/keypress lets sound play.
+var _audio_unlocked: bool = true
+var _audio_hint: Label
 
 var _pulse_glows: Array[Sprite2D] = []    # breathing machine-glow
 var _flicker_glows: Array[Sprite2D] = []  # unsteady lamp light
@@ -488,6 +491,28 @@ func _build_skip_ui() -> void:
 	var tween := create_tween()
 	tween.tween_property(_skip_button, "modulate:a", 1.0, 0.8).set_delay(1.0)
 
+	# Shown only while the browser is still blocking sound (see _start_ambience).
+	# Without it a web player has no way to know the silence is their browser's
+	# doing rather than the game simply having no music.
+	_audio_hint = Label.new()
+	_audio_hint.visible = false
+	_audio_hint.text = "CLICK ANYWHERE FOR SOUND"
+	_audio_hint.anchor_left = 0.0
+	_audio_hint.anchor_right = 1.0
+	_audio_hint.anchor_top = 1.0
+	_audio_hint.anchor_bottom = 1.0
+	_audio_hint.offset_top = -46.0
+	_audio_hint.offset_bottom = -18.0
+	_audio_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if font:
+		_audio_hint.add_theme_font_override("font", font)
+	_audio_hint.add_theme_font_size_override("font_size", 19)
+	_audio_hint.add_theme_color_override("font_color", Color(1.0, 0.714, 0.153))
+	_audio_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_audio_hint.add_theme_constant_override("outline_size", 4)
+	_audio_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_audio_hint)
+
 func _style_skip_button(b: Button, font: FontFile, offset: Vector2) -> void:
 	b.custom_minimum_size = Vector2(168, 50)
 	b.anchor_left = 1.0
@@ -518,7 +543,39 @@ func _start_ambience() -> void:
 	_music_player.volume_db = -6.0
 	_music_player.bus = "Music"
 	add_child(_music_player)
-	_music_player.play()
 	# Loop by restarting on finish — works regardless of the wav's import
 	# loop settings, in case the cinematic outlasts the track.
 	_music_player.finished.connect(_music_player.play)
+
+	# Browsers refuse to produce any sound until the page has been clicked or
+	# typed into. This cinematic is the game's FIRST scene, so on the web it
+	# runs before that gesture has ever happened — calling play() here would
+	# advance the track silently and the story would play mute the whole way
+	# through. Instead we hold the track at its start and begin the moment the
+	# player touches anything. Desktop has no such rule, so it starts at once.
+	_audio_unlocked = not OS.has_feature("web")
+	if _audio_unlocked:
+		_music_player.play()
+	elif _audio_hint:
+		_audio_hint.visible = true
+
+## Any real key, click or tap counts as the browser's "user gesture". Starts
+## the story track from the beginning the moment sound is allowed.
+func _unlock_audio() -> void:
+	if _audio_unlocked or _music_player == null:
+		return
+	_audio_unlocked = true
+	if _audio_hint:
+		_audio_hint.visible = false
+	_music_player.play()
+
+## Separate from the SKIP button on purpose — this listens for input ONLY to
+## unlock audio, and never advances or skips the cinematic.
+func _input(event: InputEvent) -> void:
+	if _audio_unlocked:
+		return
+	var gesture: bool = (event is InputEventKey and event.pressed) \
+		or (event is InputEventMouseButton and event.pressed) \
+		or event is InputEventScreenTouch
+	if gesture:
+		_unlock_audio()
