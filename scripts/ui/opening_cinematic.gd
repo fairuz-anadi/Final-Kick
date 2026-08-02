@@ -49,9 +49,10 @@ var _subtitle: Label
 var _skip_button: Button
 
 var _music_player: AudioStreamPlayer
-## Web only: false until the player's first click/keypress lets sound play.
-var _audio_unlocked: bool = true
-var _audio_hint: Label
+## Web only: when the story track was started, and whether the one silent
+## retry described in _input has already been spent.
+var _audio_started_ms: int = 0
+var _audio_retried: bool = false
 
 var _pulse_glows: Array[Sprite2D] = []    # breathing machine-glow
 var _flicker_glows: Array[Sprite2D] = []  # unsteady lamp light
@@ -491,27 +492,6 @@ func _build_skip_ui() -> void:
 	var tween := create_tween()
 	tween.tween_property(_skip_button, "modulate:a", 1.0, 0.8).set_delay(1.0)
 
-	# Shown only while the browser is still blocking sound (see _start_ambience).
-	# Without it a web player has no way to know the silence is their browser's
-	# doing rather than the game simply having no music.
-	_audio_hint = Label.new()
-	_audio_hint.visible = false
-	_audio_hint.text = "CLICK ANYWHERE FOR SOUND"
-	_audio_hint.anchor_left = 0.0
-	_audio_hint.anchor_right = 1.0
-	_audio_hint.anchor_top = 1.0
-	_audio_hint.anchor_bottom = 1.0
-	_audio_hint.offset_top = -46.0
-	_audio_hint.offset_bottom = -18.0
-	_audio_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if font:
-		_audio_hint.add_theme_font_override("font", font)
-	_audio_hint.add_theme_font_size_override("font_size", 19)
-	_audio_hint.add_theme_color_override("font_color", Color(1.0, 0.714, 0.153))
-	_audio_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_audio_hint.add_theme_constant_override("outline_size", 4)
-	_audio_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_audio_hint)
 
 func _style_skip_button(b: Button, font: FontFile, offset: Vector2) -> void:
 	b.custom_minimum_size = Vector2(168, 50)
@@ -553,29 +533,30 @@ func _start_ambience() -> void:
 	# advance the track silently and the story would play mute the whole way
 	# through. Instead we hold the track at its start and begin the moment the
 	# player touches anything. Desktop has no such rule, so it starts at once.
-	_audio_unlocked = not OS.has_feature("web")
-	if _audio_unlocked:
-		_music_player.play()
-	elif _audio_hint:
-		_audio_hint.visible = true
-
-## Any real key, click or tap counts as the browser's "user gesture". Starts
-## the story track from the beginning the moment sound is allowed.
-func _unlock_audio() -> void:
-	if _audio_unlocked or _music_player == null:
-		return
-	_audio_unlocked = true
-	if _audio_hint:
-		_audio_hint.visible = false
+	# Start straight away, with no prompt. On desktop, and on itch.io — where
+	# the player clicks "Run game" before the engine even loads — the browser
+	# has already granted audio permission by this point, so the music simply
+	# plays along with the story the way it should.
 	_music_player.play()
+	_audio_started_ms = Time.get_ticks_msec()
 
-## Separate from the SKIP button on purpose — this listens for input ONLY to
-## unlock audio, and never advances or skips the cinematic.
+## Silent safety net for the one case the call above cannot cover: the game
+## opened at a bare URL, so nothing has been clicked yet and the browser is
+## still refusing to make sound, leaving the track advancing muted. On the
+## player's first click or keypress we restart it from the top so the story
+## still gets its music.
+##
+## Restricted to the opening seconds on purpose — a SKIP click later in the
+## cinematic must never rewind music that is already playing audibly. Listens
+## for input ONLY to do this; it never advances or skips the cinematic.
 func _input(event: InputEvent) -> void:
-	if _audio_unlocked:
+	if _audio_retried or _music_player == null or not OS.has_feature("web"):
 		return
 	var gesture: bool = (event is InputEventKey and event.pressed) \
 		or (event is InputEventMouseButton and event.pressed) \
 		or event is InputEventScreenTouch
-	if gesture:
-		_unlock_audio()
+	if not gesture:
+		return
+	_audio_retried = true
+	if Time.get_ticks_msec() - _audio_started_ms < 8000:
+		_music_player.play()
