@@ -519,7 +519,7 @@ func _start_ambience() -> void:
 	AudioDirector.suspend_music()
 	tree_exiting.connect(AudioDirector.resume_music)
 	_music_player = AudioStreamPlayer.new()
-	_music_player.stream = load("res://assets/audio/music/story.wav")
+	_music_player.stream = load("res://assets/audio/music/story.ogg")
 	_music_player.volume_db = -6.0
 	_music_player.bus = "Music"
 	add_child(_music_player)
