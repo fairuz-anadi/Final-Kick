@@ -44,6 +44,13 @@ func _find_mesh_instance() -> MeshInstance3D:
 	return null
 
 func _on_body_entered(body: Node3D) -> void:
+	# Area3D.body_entered fires for ANY PhysicsBody, including the level's own
+	# static floor/walls a panel sits flush against — that zero-gap contact
+	# registers as an "overlap" on the very first physics frame, well before
+	# the ball ever gets here. Only react to something that can actually roll
+	# into it.
+	if body is StaticBody3D:
+		return
 	trigger(body)
 
 # Public entry point: contact fires this automatically, but anything else

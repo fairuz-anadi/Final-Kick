@@ -102,6 +102,8 @@ follow_max_offset = 2.0
 waypoint_markers = Array[NodePath]([NodePath("../CamWaypointStation2"), NodePath("../CamWaypointStation3")])
 arrival_targets = Array[NodePath]([NodePath("../Gear2"), NodePath("../Gear3")])
 stage_required_activations = Array[int]([3, 3])
+room_bounds_min = Vector2(-4, -38)
+room_bounds_max = Vector2(4, 9)
 
 [node name="CamWaypointStation2" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.86, 0.5, 0, -0.5, 0.86, 1, 14.9, 13)

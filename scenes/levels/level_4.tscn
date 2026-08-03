@@ -105,6 +105,8 @@ follow_target = NodePath("../Ball")
 waypoint_markers = Array[NodePath]([NodePath("../CamWaypointBackChamber")])
 arrival_targets = Array[NodePath]([NodePath("../WireNode")])
 stage_required_activations = Array[int]([2])
+room_bounds_min = Vector2(-12, -12)
+room_bounds_max = Vector2(12, 9)
 
 [node name="CamWaypointBackChamber" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 1.5, 9, 5)

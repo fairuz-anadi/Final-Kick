@@ -89,6 +89,8 @@ waypoint_markers = Array[NodePath]([NodePath("../CamWaypointFarCluster")])
 arrival_targets = Array[NodePath]([NodePath("../Gear3")])
 arrival_radius = 4.5
 stage_required_activations = Array[int]([2])
+room_bounds_min = Vector2(-10, -15)
+room_bounds_max = Vector2(10, 9)
 
 [node name="CamWaypointFarCluster" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 9, 6)

@@ -119,10 +119,31 @@ const VIEW_PRESETS := {
 
 # Final position safety clamp (see _process) — keeps the wide zoom/orbit
 # ranges above from pushing the camera through the walls or ceiling, which
-# have no collision. Matches factory_dressing.gd's ROOM_HALF/CEILING_HEIGHT
-# with a small inward margin.
+# have no collision. An axis-aligned box, not a radius, because rooms are
+# boxy/corridor-shaped, not circular. The default below (matches
+# factory_dressing.gd's ROOM_HALF) only fits a single compact room centered
+# at the origin (levels 1-2). Every level whose camera sits further back for
+# a wider establishing shot MUST override these to its own real wall
+# coordinates in the .tscn — leaving the default lets the "always widen to
+# include the rest pose" rule below inflate the box out to the camera's own
+# rest distance (which can be 15-35m for a pulled-back shot), far past the
+# room's actual walls, defeating the clamp entirely. That was the bug where
+# changing views or zooming sent the camera straight through a side wall.
 const ROOM_BOUND := 9.0
+@export var room_bounds_min: Vector2 = Vector2(-ROOM_BOUND, -ROOM_BOUND)  # x, z
+@export var room_bounds_max: Vector2 = Vector2(ROOM_BOUND, ROOM_BOUND)   # x, z
+const ROOM_MARGIN := 0.3  # stand off the wall mesh itself
 const CEILING_CLEARANCE := 4.3
+
+# Interior obstacles: the outer room_bounds box above only fences the
+# perimeter — it says nothing about a dividing wall INSIDE that box, like the
+# thin gate-walls that split a room into two chambers with a narrow gap
+# between them (e.g. Level 6/10's RotatingGate walls). Each Rect2 here is one
+# such solid slab in XZ (position = min x/z corner, size = width/depth); any
+# camera position that lands inside one gets pushed back out to its nearest
+# face rather than left to render inside solid geometry. Empty for any level
+# that has no interior dividers.
+@export var no_go_zones: Array[Rect2] = []
 
 var _zoom_target: float = 0.0
 var _zoom_current: float = 0.0
@@ -436,30 +457,55 @@ func _process(delta: float) -> void:
 		position += Vector3.UP * (-_zoom_current) * zoom_out_rise
 	# The wide zoom/orbit ranges above can otherwise push the camera straight
 	# through the room's walls/ceiling (which have no collision) — clamp the
-	# final position to stay inside the ~9.7m room shell (factory_dressing.gd's
-	# ROOM_HALF) regardless of how far the player zoomed or orbited. Clamped
-	# RADIALLY (distance from the room's vertical axis), not per-axis: a box
-	# clamp snaps each axis at a different zoom/orbit amount, which reads as a
-	# sudden corner-cut on diagonal views (e.g. the corner presets); a radial
-	# clamp preserves direction and only trims distance, so it settles back to
-	# the exact same framing at zoom 0. The radius always widens to include
-	# the rest pose itself: a rest shot rebuilt behind a front-edge ball
-	# legitimately sits outside the shell (the rooms are open-fronted), and
-	# the clamp must never crush it.
+	# final position to stay inside this level's room box (room_bounds_min/max)
+	# regardless of how far the player zoomed or orbited. Each side always
+	# widens (never shrinks) to include the rest pose itself: a rest shot
+	# rebuilt behind a front-edge ball, or a level's own authored framing,
+	# can legitimately sit outside the box on its own axis (the rooms are
+	# open-fronted), and the clamp must never crush it.
 	var rest_o: Vector3 = _cinematic_transform.origin
-	var max_radius: float = maxf(ROOM_BOUND, Vector2(rest_o.x, rest_o.z).length())
-	var horizontal := Vector2(position.x, position.z)
-	if horizontal.length() > max_radius:
-		horizontal = horizontal.normalized() * max_radius
-		position.x = horizontal.x
-		position.z = horizontal.y
+	var min_x: float = minf(room_bounds_min.x, rest_o.x) + ROOM_MARGIN
+	var max_x: float = maxf(room_bounds_max.x, rest_o.x) - ROOM_MARGIN
+	var min_z: float = minf(room_bounds_min.y, rest_o.z) + ROOM_MARGIN
+	var max_z: float = maxf(room_bounds_max.y, rest_o.z) - ROOM_MARGIN
+	position.x = clampf(position.x, min_x, max_x)
+	position.z = clampf(position.z, min_z, max_z)
 	position.y = clampf(position.y, 0.5, maxf(CEILING_CLEARANCE, rest_o.y))
+	_resolve_no_go_zones()
 	_apply_ball_framing(delta)
 	if _shake_trauma <= 0.0:
 		return
 	var amount: float = _shake_trauma * _shake_trauma  # ease-out: big hits punch harder, fade fast
 	position += Vector3(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0), 0.0) * amount * 0.3
 	_shake_trauma = move_toward(_shake_trauma, 0.0, delta / shake_duration)
+
+## Push `position` back out of any `no_go_zones` slab it ended up inside,
+## along whichever face is nearest — the same cheap AABB depenetration a
+## physics engine would do for a single overlap. Runs after the room_bounds
+## clamp so it only ever has to correct the interior dividers, not the outer
+## walls (those are already handled above).
+func _resolve_no_go_zones() -> void:
+	for zone in no_go_zones:
+		var min_x: float = zone.position.x
+		var max_x: float = zone.position.x + zone.size.x
+		var min_z: float = zone.position.y  # Rect2's 2nd axis stands in for world Z
+		var max_z: float = zone.position.y + zone.size.y
+		if position.x <= min_x or position.x >= max_x \
+				or position.z <= min_z or position.z >= max_z:
+			continue  # outside this slab, nothing to resolve
+		var push_left: float = position.x - min_x
+		var push_right: float = max_x - position.x
+		var push_back: float = position.z - min_z
+		var push_front: float = max_z - position.z
+		var closest: float = minf(minf(push_left, push_right), minf(push_back, push_front))
+		if closest == push_left:
+			position.x = min_x
+		elif closest == push_right:
+			position.x = max_x
+		elif closest == push_back:
+			position.z = min_z
+		else:
+			position.z = max_z
 
 ## Rotate the final view just enough that the ball can never leave the frame.
 ## The vertical FOV is the cone limit (the horizontal FOV is wider, so staying
