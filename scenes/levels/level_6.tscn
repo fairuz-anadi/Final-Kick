@@ -111,6 +111,9 @@ script = ExtResource("2")
 follow_target = NodePath("../Ball")
 waypoint_markers = Array[NodePath]([NodePath("../CamWaypointFarChamber")])
 arrival_targets = Array[NodePath]([NodePath("../Gear2")])
+room_bounds_min = Vector2(-5, -16)
+room_bounds_max = Vector2(5, 9)
+no_go_zones = Array[Rect2]([Rect2(-5, -10.5, 4, 1), Rect2(1, -10.5, 4, 1)])
 
 [node name="CamWaypointFarChamber" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 9.5, 2)

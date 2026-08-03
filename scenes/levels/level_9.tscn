@@ -102,6 +102,8 @@ current = true
 fov = 80.0
 script = ExtResource("2")
 follow_target = NodePath("../Ball")
+room_bounds_min = Vector2(-8, -14)
+room_bounds_max = Vector2(8, 9)
 
 [node name="MainFloor" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 7.5)
