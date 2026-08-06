@@ -92,16 +92,29 @@ horizontal_alignment = 1
 
 [node name="Items" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+alignment = 1
+theme_override_constants/separation = 40
 
-[node name="LevelSelectButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+[node name="PlayGroup" type="VBoxContainer" parent="Panel/Center/Card/VBox/Items"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PlayHeader" type="Label" parent="Panel/Center/Card/VBox/Items/PlayGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 0.75)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 15
+text = "PLAY"
+horizontal_alignment = 1
+
+[node name="LevelSelectButton" type="Button" parent="Panel/Center/Card/VBox/Items/PlayGroup"]
 layout_mode = 2
 script = ExtResource("4")
 accent_color = Color(0, 0.898, 1, 1)
 fill_color = Color(0.02, 0.32, 0.4, 1)
 glow_strength = 0.9
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
@@ -114,14 +127,14 @@ theme_override_colors/font_outline_color = Color(0, 0.15, 0.18, 0.9)
 theme_override_constants/outline_size = 3
 text = "PICK A ROOM"
 
-[node name="DifficultyButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+[node name="DifficultyButton" type="Button" parent="Panel/Center/Card/VBox/Items/PlayGroup"]
 layout_mode = 2
 script = ExtResource("4")
-accent_color = Color(0.95, 0.42, 0.88, 1)
-fill_color = Color(0.2, 0.08, 0.24, 1)
-glow_strength = 0.7
+accent_color = Color(0, 0.898, 1, 1)
+fill_color = Color(0.02, 0.32, 0.4, 1)
+glow_strength = 0.6
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
@@ -130,18 +143,82 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.18, 0.9)
 theme_override_constants/outline_size = 3
 text = "DIFFICULTY"
 
-[node name="HowToPlayButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+[node name="LearnGroup" type="VBoxContainer" parent="Panel/Center/Card/VBox/Items"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LearnHeader" type="Label" parent="Panel/Center/Card/VBox/Items/LearnGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.714, 0.153, 0.75)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 15
+text = "LEARN"
+horizontal_alignment = 1
+
+[node name="HowToPlayButton" type="Button" parent="Panel/Center/Card/VBox/Items/LearnGroup"]
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(1, 0.714, 0.153, 1)
+fill_color = Color(0.3, 0.18, 0.02, 1)
+glow_strength = 0.7
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0, 0.9)
+theme_override_constants/outline_size = 3
+text = "HOW TO PLAY"
+
+[node name="StoryButton" type="Button" parent="Panel/Center/Card/VBox/Items/LearnGroup"]
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(1, 0.714, 0.153, 1)
+fill_color = Color(0.3, 0.18, 0.02, 1)
+glow_strength = 0.7
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0, 0.9)
+theme_override_constants/outline_size = 3
+text = "STORY"
+
+[node name="ExtrasGroup" type="VBoxContainer" parent="Panel/Center/Card/VBox/Items"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ExtrasHeader" type="Label" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.42, 0.88, 0.75)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 15
+text = "MORE"
+horizontal_alignment = 1
+
+[node name="LeaderboardButton" type="Button" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
 layout_mode = 2
 script = ExtResource("4")
 accent_color = Color(0.95, 0.42, 0.88, 1)
 fill_color = Color(0.2, 0.08, 0.24, 1)
 glow_strength = 0.7
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
@@ -152,16 +229,16 @@ theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
-text = "HOW TO PLAY"
+text = "LEADERBOARD"
 
-[node name="SettingsButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+[node name="SettingsButton" type="Button" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
 layout_mode = 2
 script = ExtResource("4")
 accent_color = Color(0.95, 0.42, 0.88, 1)
 fill_color = Color(0.2, 0.08, 0.24, 1)
 glow_strength = 0.7
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
@@ -174,14 +251,16 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
 text = "SETTINGS"
 
-[node name="StoryButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+[node name="RateButton" type="Button" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 script = ExtResource("4")
-accent_color = Color(0.95, 0.42, 0.88, 1)
-fill_color = Color(0.2, 0.08, 0.24, 1)
-glow_strength = 0.7
+accent_color = Color(0.24, 1, 0.65, 1)
+fill_color = Color(0.03, 0.24, 0.15, 1)
+glow_strength = 0.9
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
@@ -190,29 +269,9 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.1, 0.9)
 theme_override_constants/outline_size = 3
-text = "STORY"
-
-[node name="LeaderboardButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
-layout_mode = 2
-script = ExtResource("4")
-accent_color = Color(0.95, 0.42, 0.88, 1)
-fill_color = Color(0.2, 0.08, 0.24, 1)
-glow_strength = 0.7
-theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 21
-theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
-theme_override_constants/outline_size = 3
-text = "LEADERBOARD"
+text = "RATE US"
 
 [node name="BackButton" type="Button" parent="Panel/Center/Card/VBox"]
 layout_mode = 2
@@ -235,10 +294,11 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 2
 text = "BACK"
 
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/LevelSelectButton" to="." method="_on_level_select_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/DifficultyButton" to="." method="_on_difficulty_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/SettingsButton" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/StoryButton" to="." method="_on_story_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/LeaderboardButton" to="." method="_on_leaderboard_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/PlayGroup/LevelSelectButton" to="." method="_on_level_select_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/PlayGroup/DifficultyButton" to="." method="_on_difficulty_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/LearnGroup/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/LearnGroup/StoryButton" to="." method="_on_story_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/LeaderboardButton" to="." method="_on_leaderboard_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/RateButton" to="." method="_on_rate_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/BackButton" to="." method="_on_back_pressed"]
