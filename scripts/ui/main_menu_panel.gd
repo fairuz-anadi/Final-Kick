@@ -20,6 +20,9 @@ func is_open() -> bool:
 func _on_back_pressed() -> void:
 	_panel.visible = false
 
+func _on_level_select_pressed() -> void:
+	LevelSelectPanel.open()
+
 func _on_difficulty_pressed() -> void:
 	DifficultyPanel.open()
 

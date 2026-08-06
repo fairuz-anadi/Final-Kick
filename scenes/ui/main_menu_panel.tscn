@@ -94,6 +94,26 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 20
 
+[node name="LevelSelectButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(0, 0.898, 1, 1)
+fill_color = Color(0.02, 0.32, 0.4, 1)
+glow_strength = 0.9
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_item")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_item")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_item")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.18, 0.9)
+theme_override_constants/outline_size = 3
+text = "PICK A ROOM"
+
 [node name="DifficultyButton" type="Button" parent="Panel/Center/Card/VBox/Items"]
 layout_mode = 2
 script = ExtResource("4")
@@ -215,6 +235,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 2
 text = "BACK"
 
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/LevelSelectButton" to="." method="_on_level_select_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/DifficultyButton" to="." method="_on_difficulty_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/HowToPlayButton" to="." method="_on_how_to_play_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/SettingsButton" to="." method="_on_settings_pressed"]

@@ -66,6 +66,14 @@ func show_result() -> void:
 
 	var score := ScoreManager.score_level(stats, get_tree().current_scene.scene_file_path)
 
+	# Unlock the next room and bank this room's best result, so closing the tab
+	# never costs progress. Recorded for solo runs only — in a hot-seat match
+	# every player replays the same room, and whoever happens to finish last
+	# would otherwise overwrite the others' bests.
+	if not Versus.active:
+		var room := Progress.room_for(get_tree().current_scene.scene_file_path)
+		Progress.record_clear(room, score["level_score"], stats["time"])
+
 	if Versus.active:
 		_show_versus(score["level_score"])
 	else:
