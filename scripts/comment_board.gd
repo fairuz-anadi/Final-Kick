@@ -14,9 +14,14 @@ signal comments_loaded(comments: Array)
 signal load_failed(message: String)
 signal comment_posted(ok: bool, message: String)
 
-## --- CONFIG: paste these from your Supabase project (Settings -> API) -------
-const SUPABASE_URL := ""       ## e.g. "https://abcdefgh.supabase.co"
-const SUPABASE_ANON_KEY := ""  ## the long "anon public" key
+## --- CONFIG: from the Supabase project "final kick" (Settings -> API Keys) --
+## The publishable key is the browser-safe one — Supabase's own dashboard says
+## "publishable keys can be safely shared publicly". It grants exactly what the
+## comments table's RLS policies allow: read everything, insert one short
+## well-formed row. It cannot update or delete, and it cannot touch anything
+## else. The secret/service_role key is NOT here and must never be.
+const SUPABASE_URL := "https://twyyeebqenzriavtyekv.supabase.co"
+const SUPABASE_ANON_KEY := "sb_publishable_kAibzh13YUpR5Js7AZ-OOQ_g8D4KcLd"
 ## ---------------------------------------------------------------------------
 
 const TABLE := "comments"
