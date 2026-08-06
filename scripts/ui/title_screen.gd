@@ -57,7 +57,7 @@ func _any_overlay_open() -> bool:
 	return MainMenuPanel.is_open() or LeaderboardPanel.is_open() \
 		or SettingsPanel.is_open() or DifficultyPanel.is_open() \
 		or InstructionsPanel.is_open() or StoryPanel.is_open() \
-		or LevelSelectPanel.is_open()
+		or LevelSelectPanel.is_open() or CommentPanel.is_open()
 
 # --- Step 1: how many players ------------------------------------------
 

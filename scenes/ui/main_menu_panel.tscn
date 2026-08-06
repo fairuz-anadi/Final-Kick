@@ -251,7 +251,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
 text = "SETTINGS"
 
-[node name="RateButton" type="Button" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
+[node name="CommentsButton" type="Button" parent="Panel/Center/Card/VBox/Items/ExtrasGroup"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -271,7 +271,7 @@ theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0.15, 0.1, 0.9)
 theme_override_constants/outline_size = 3
-text = "RATE US"
+text = "COMMENTS"
 
 [node name="BackButton" type="Button" parent="Panel/Center/Card/VBox"]
 layout_mode = 2
@@ -300,5 +300,5 @@ text = "BACK"
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/LearnGroup/StoryButton" to="." method="_on_story_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/LeaderboardButton" to="." method="_on_leaderboard_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/SettingsButton" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/RateButton" to="." method="_on_rate_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Items/ExtrasGroup/CommentsButton" to="." method="_on_comments_pressed"]
 [connection signal="pressed" from="Panel/Center/Card/VBox/BackButton" to="." method="_on_back_pressed"]

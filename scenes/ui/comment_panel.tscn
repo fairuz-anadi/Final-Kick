@@ -1,0 +1,191 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/comment_panel.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/blur_dim.gdshader" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/neon_cut_button.gd" id="4"]
+[ext_resource type="FontFile" path="res://assets/fonts/BubblegumSans-Regular.ttf" id="5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("3")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 44.0
+content_margin_top = 34.0
+content_margin_right = 44.0
+content_margin_bottom = 30.0
+bg_color = Color(0.039, 0.051, 0.086, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.898, 1, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0.898, 1, 0.25)
+shadow_size = 14
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+
+[node name="CommentPanel" type="CanvasLayer"]
+layer = 21
+script = ExtResource("1")
+
+[node name="Panel" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="Panel"]
+material = SubResource("ShaderMaterial_blur")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Panel/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Panel/Center/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.898, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 32
+text = "LEAVE A COMMENT"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Panel/Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.82, 1)
+theme_override_font_sizes/font_size = 16
+text = "Loading comments..."
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Center/Card/VBox"]
+custom_minimum_size = Vector2(640, 320)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="CommentList" type="VBoxContainer" parent="Panel/Center/Card/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Compose" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NameEdit" type="LineEdit" parent="Panel/Center/Card/VBox/Compose"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+placeholder_text = "Your name"
+max_length = 16
+
+[node name="BodyEdit" type="LineEdit" parent="Panel/Center/Card/VBox/Compose"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Say something about the game..."
+max_length = 200
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
+
+[node name="RefreshButton" type="Button" parent="Panel/Center/Card/VBox/Buttons"]
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(0.62, 0.68, 0.82, 1)
+fill_color = Color(0.1, 0.12, 0.16, 1)
+glow_strength = 0.4
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 2
+text = "REFRESH"
+
+[node name="PostButton" type="Button" parent="Panel/Center/Card/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(0.24, 1, 0.65, 1)
+fill_color = Color(0.03, 0.24, 0.15, 1)
+glow_strength = 1.0
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.1, 0.9)
+theme_override_constants/outline_size = 2
+text = "POST"
+
+[node name="BackButton" type="Button" parent="Panel/Center/Card/VBox/Buttons"]
+layout_mode = 2
+script = ExtResource("4")
+accent_color = Color(0, 0.898, 1, 1)
+fill_color = Color(0.02, 0.32, 0.4, 1)
+glow_strength = 0.8
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.15, 0.18, 0.9)
+theme_override_constants/outline_size = 2
+text = "BACK"
+
+[connection signal="pressed" from="Panel/Center/Card/VBox/Buttons/RefreshButton" to="." method="_on_refresh_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Buttons/PostButton" to="." method="_on_post_pressed"]
+[connection signal="pressed" from="Panel/Center/Card/VBox/Buttons/BackButton" to="." method="_on_back_pressed"]

@@ -6,17 +6,15 @@ extends CanvasLayer
 ## closing that overlay drops the player back into this menu, not straight
 ## to the title screen.
 
-## Where RATE US sends the player. Leave empty and the button stays hidden —
-## a menu entry that opens nothing is worse than no entry at all, so this ships
-## dark until there's a real page to point at.
-const RATE_URL := ""
-
 @onready var _panel: Control = %Panel
-@onready var _rate_button: Button = %RateButton
+@onready var _comments_button: Button = %CommentsButton
 
 func _ready() -> void:
 	_panel.visible = false
-	_rate_button.visible = not RATE_URL.is_empty()
+	# The comment wall needs a Supabase project behind it (see comment_board.gd).
+	# Until one is configured the entry stays hidden, because a menu item that
+	# opens an empty, permanently-failing panel is worse than no item at all.
+	_comments_button.visible = CommentBoard.is_configured()
 
 func open() -> void:
 	_panel.visible = true
@@ -47,9 +45,5 @@ func _on_story_pressed() -> void:
 func _on_leaderboard_pressed() -> void:
 	LeaderboardPanel.open()
 
-## Opens the game's page in a new tab (or the system browser on desktop) so a
-## player can leave a rating without losing their run.
-func _on_rate_pressed() -> void:
-	if RATE_URL.is_empty():
-		return
-	OS.shell_open(RATE_URL)
+func _on_comments_pressed() -> void:
+	CommentPanel.open()
