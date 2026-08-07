@@ -11,9 +11,10 @@ extends CanvasLayer
 
 func _ready() -> void:
 	_panel.visible = false
-	# The comment wall needs a Supabase project behind it (see comment_board.gd).
-	# Until one is configured the entry stays hidden, because a menu item that
-	# opens an empty, permanently-failing panel is worse than no item at all.
+	# Rate-us and the comment wall need a Supabase project behind them (see
+	# comment_board.gd). Until one is configured the entry stays hidden, because
+	# a menu item that opens an empty, permanently-failing panel is worse than
+	# no item at all.
 	_comments_button.visible = CommentBoard.is_configured()
 
 func open() -> void:

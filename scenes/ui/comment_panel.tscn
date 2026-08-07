@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/comment_panel.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2"]
 [ext_resource type="Shader" path="res://assets/shaders/blur_dim.gdshader" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/neon_cut_button.gd" id="4"]
 [ext_resource type="FontFile" path="res://assets/fonts/BubblegumSans-Regular.ttf" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/star_strip.gd" id="6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("3")
@@ -79,8 +80,30 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 32
-text = "LEAVE A COMMENT"
+text = "RATE THE GAME"
 horizontal_alignment = 1
+
+[node name="AvgRow" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+
+[node name="AvgStars" type="Control" parent="Panel/Center/Card/VBox/AvgRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("6")
+star_size = 24.0
+interactive = false
+
+[node name="AvgLabel" type="Label" parent="Panel/Center/Card/VBox/AvgRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.714, 0.153, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 20
+text = "No ratings yet"
+vertical_alignment = 1
 
 [node name="Status" type="Label" parent="Panel/Center/Card/VBox"]
 unique_name_in_owner = true
@@ -100,6 +123,25 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="RateRow" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
+
+[node name="RateLabel" type="Label" parent="Panel/Center/Card/VBox/RateRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.82, 1)
+theme_override_font_sizes/font_size = 16
+text = "YOUR RATING"
+vertical_alignment = 1
+
+[node name="MyStars" type="Control" parent="Panel/Center/Card/VBox/RateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("6")
+star_size = 30.0
 
 [node name="Compose" type="HBoxContainer" parent="Panel/Center/Card/VBox"]
 layout_mode = 2

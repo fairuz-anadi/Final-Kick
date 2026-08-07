@@ -256,9 +256,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("4")
-accent_color = Color(0.24, 1, 0.65, 1)
-fill_color = Color(0.03, 0.24, 0.15, 1)
-glow_strength = 0.9
+accent_color = Color(0.95, 0.42, 0.88, 1)
+fill_color = Color(0.2, 0.08, 0.24, 1)
+glow_strength = 0.7
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxEmpty_item")
@@ -269,9 +269,9 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0.15, 0.1, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
-text = "COMMENTS"
+text = "RATE US"
 
 [node name="BackButton" type="Button" parent="Panel/Center/Card/VBox"]
 layout_mode = 2

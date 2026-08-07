@@ -27,6 +27,7 @@ const SUPABASE_ANON_KEY := "sb_publishable_kAibzh13YUpR5Js7AZ-OOQ_g8D4KcLd"
 const TABLE := "comments"
 const MAX_NAME := 16
 const MAX_BODY := 200
+const MAX_RATING := 5
 const FETCH_LIMIT := 50
 ## One post per player per this many seconds. Client-side only — it stops
 ## accidental double-sends and casual spam, not a determined attacker, which is
@@ -56,7 +57,7 @@ func fetch() -> void:
 	if not is_configured():
 		load_failed.emit("Comments are not set up yet.")
 		return
-	var url := "%s/rest/v1/%s?select=name,body,created_at&order=created_at.desc&limit=%d" % [
+	var url := "%s/rest/v1/%s?select=name,body,rating,created_at&order=created_at.desc&limit=%d" % [
 		SUPABASE_URL, TABLE, FETCH_LIMIT]
 	var request := _new_request()
 	request.request_completed.connect(_on_fetch_done.bind(request))
@@ -77,9 +78,28 @@ func _on_fetch_done(_result: int, code: int, _headers: PackedStringArray,
 		return
 	comments_loaded.emit(parsed as Array)
 
+## Mean score and how many people gave one, from a list as returned by fetch().
+## Comments posted without a rating are skipped rather than counted as zero —
+## "no opinion" must not drag the average down.
+func average_rating(comments: Array) -> Dictionary:
+	var total := 0
+	var count := 0
+	for entry in comments:
+		if not (entry is Dictionary):
+			continue
+		var score := int(entry.get("rating", 0))
+		if score >= 1 and score <= MAX_RATING:
+			total += score
+			count += 1
+	return {
+		"average": (float(total) / float(count)) if count > 0 else 0.0,
+		"count": count,
+	}
+
 ## Validates locally, then inserts. Emits comment_posted(ok, message) — the
 ## message is player-facing either way, so it explains what to fix.
-func post(display_name: String, text: String) -> void:
+## `rating` is 1-5, or 0 for "commented but didn't rate".
+func post(display_name: String, text: String, rating: int = 0) -> void:
 	if not is_configured():
 		comment_posted.emit(false, "Comments are not set up yet.")
 		return
@@ -101,7 +121,12 @@ func post(display_name: String, text: String) -> void:
 		comment_posted.emit(false, "Wait %d seconds before posting again." % ceili(wait))
 		return
 
-	var payload := JSON.stringify({"name": clean_name, "body": clean_body})
+	var row := {"name": clean_name, "body": clean_body}
+	# Out-of-range means "no rating", and the column is nullable, so the row
+	# still posts. The table has its own 1-5 CHECK as the real guard.
+	if rating >= 1 and rating <= MAX_RATING:
+		row["rating"] = rating
+	var payload := JSON.stringify(row)
 	var request := _new_request()
 	request.request_completed.connect(_on_post_done.bind(request))
 	var headers := _headers()
